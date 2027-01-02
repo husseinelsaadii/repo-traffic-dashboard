@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hugging Face stats · Hussein El Saadi</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --raised: #ffffff;
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --wash: rgba(11,11,11,0.05); --accent: #2a78d6; --good: #006300; --bad: #d03b3b;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6;
+  --other: #b5b3ab; --line: #eb6834;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --raised: #222221;
+    --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --wash: rgba(255,255,255,0.06); --accent: #3987e5; --good: #0ca30c; --bad: #e66767;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9;
+    --other: #5c5b57; --line: #d95926;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface: #1a1a19; --raised: #222221;
+  --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+  --wash: rgba(255,255,255,0.06); --accent: #3987e5; --good: #0ca30c; --bad: #e66767;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9;
+  --other: #5c5b57; --line: #d95926;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+h1 { font-size: 24px; margin: 0; } h2 { font-size: 16px; margin: 0; }
+.sub, .hint { color: var(--ink-2); } .hint { font-size: 13px; margin: 2px 0 10px; }
+.controls { display: flex; gap: 8px; }
+select, button { font: inherit; color: var(--ink); background: var(--raised); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+.tiles, .charts { display: grid; gap: 12px; margin-top: 16px; }
+.tiles { grid-template-columns: repeat(4, 1fr); } .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.wide { margin-top: 12px; }
+.big { font-size: 30px; font-weight: 650; line-height: 1.2; }
+.plot { position: relative; height: 190px; } .plot svg { display: block; width: 100%; height: 100%; }
+.plot text { fill: var(--muted); font-size: 11px; }
+.empty { height: 100%; display: grid; place-items: center; text-align: center; color: var(--ink-2); border: 1px dashed var(--axis); border-radius: 8px; padding: 16px; }
+.tip { position: absolute; pointer-events: none; background: var(--raised); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.15); max-width: 230px; z-index: 2; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { color: var(--ink-2); font-weight: 500; font-size: 13px; } th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 180px; }
+ul { margin: 8px 0 0; padding-left: 20px; } summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } .charts { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <div><h1>🤗 Hugging Face stats</h1><div class="sub" id="sub"></div>
+    <div class="sub"><a href="https://huggingface.co/husseinelsaadi">My profile</a> · <a href="../">GitHub traffic</a></div></div>
+  <div class="controls">
+    <select id="range" aria-label="Date range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All time</option></select>
+    <button id="theme">Light / dark</button>
+  </div>
+</header>
+<section class="tiles" id="tiles"></section>
+<section class="charts" id="charts"></section>
+<section class="card wide"><h2>Projects</h2><p class="hint">Totals so far. Hugging Face counts downloads for models and datasets only; visits are for demos only.</p><div class="scroll"><table id="projects"></table></div></section>
+<section class="card wide"><h2>What I published</h2><p class="hint">Marked with a dashed line on the charts, to show what each one changed.</p><ul id="posts"></ul></section>
+<details class="card wide"><summary>How to read these numbers</summary><ul>
+  <li><b>Downloads</b> are requests, not people. Automated tools and my own tests count too.</li>
+  <li><b>Demo visits</b> count each time a demo opens in a browser. One person opening it twice counts as two. Nothing about visitors is stored. A few visits can be missed when a demo restarts.</li>
+  <li><b>Likes and followers</b> are real accounts, so they are the best sign that people care.</li>
+</ul></details>
+<details class="card wide"><summary>Daily numbers as a table</summary><div class="scroll"><table id="daily"></table></div></details>
+</div>
+<script>
+const D = {"repos":[{"date":"2026-12-28","type":"model","name":"aidetect-vit-b16","title":"aidetect-vit-b16","likes":"3","downloads_30d":"20","downloads_total":"20","visits":""},{"date":"2026-12-28","type":"dataset","name":"loto-libanais-lebanese-lottery-draws","title":"Loto Libanais - Lebanese Lottery Draws (6/42)","likes":"1","downloads_30d":"37","downloads_total":"37","visits":""},{"date":"2026-12-28","type":"space","name":"Codingo","title":"Codingo","likes":"0","downloads_30d":"","downloads_total":"","visits":"1"},{"date":"2026-12-28","type":"space","name":"finger-count-prediction","title":"Real-Time Finger Count Recognition","likes":"0","downloads_30d":"","downloads_total":"","visits":"0"},{"date":"2026-12-28","type":"space","name":"ai-image-detector","title":"AI Image Detector \u2014 Real Photo or AI-Generated?","likes":"2","downloads_30d":"","downloads_total":"","visits":"1"},{"date":"2026-12-29","type":"model","name":"aidetect-vit-b16","title":"aidetect-vit-b16","likes":"3","downloads_30d":"37","downloads_total":"37","visits":""},{"date":"2026-12-29","type":"dataset","name":"loto-libanais-lebanese-lottery-draws","title":"Loto Libanais - Lebanese Lottery Draws (6/42)","likes":"1","downloads_30d":"76","downloads_total":"76","visits":""},{"date":"2026-12-29","type":"space","name":"Codingo","title":"Codingo","likes":"0","downloads_30d":"","downloads_total":"","visits":"4"},{"date":"2026-12-29","type":"space","name":"finger-count-prediction","title":"Real-Time Finger Count Recognition","likes":"0","downloads_30d":"","downloads_total":"","visits":"1"},{"date":"2026-12-29","type":"space","name":"ai-image-detector","title":"AI Image Detector \u2014 Real Photo or AI-Generated?","likes":"2","downloads_30d":"","downloads_total":"","visits":"1"},{"date":"2026-12-30","type":"model","name":"aidetect-vit-b16","title":"aidetect-vit-b16","likes":"3","downloads_30d":"52","downloads_total":"52","visits":""},{"date":"2026-12-30","type":"dataset","name":"loto-libanais-lebanese-lottery-draws","title":"Loto Libanais - Lebanese Lottery Draws (6/42)","likes":"1","downloads_30d":"94","downloads_total":"94","visits":""},{"date":"2026-12-30","type":"space","name":"Codingo","title":"Codingo","likes":"0","downloads_30d":"","downloads_total":"","visits":"2"},{"date":"2026-12-30","type":"space","name":"finger-count-prediction","title":"Real-Time Finger Count Recognition","likes":"0","downloads_30d":"","downloads_total":"","visits":"0"},{"date":"2026-12-30","type":"space","name":"ai-image-detector","title":"AI Image Detector \u2014 Real Photo or AI-Generated?","likes":"2","downloads_30d":"","downloads_total":"","visits":"4"},{"date":"2026-12-31","type":"model","name":"aidetect-vit-b16","title":"aidetect-vit-b16","likes":"3","downloads_30d":"65","downloads_total":"65","visits":""},{"date":"2026-12-31","type":"dataset","name":"loto-libanais-lebanese-lottery-draws","title":"Loto Libanais - Lebanese Lottery Draws (6/42)","likes":"1","downloads_30d":"94","downloads_total":"94","visits":""},{"date":"2026-12-31","type":"space","name":"Codingo","title":"Codingo","likes":"0","downloads_30d":"","downloads_total":"","visits":"2"},{"date":"2026-12-31","type":"space","name":"finger-count-prediction","title":"Real-Time Finger Count Recognition","likes":"0","downloads_30d":"","downloads_total":"","visits":"1"},{"date":"2026-12-31","type":"space","name":"ai-image-detector","title":"AI Image Detector \u2014 Real Photo or AI-Generated?","likes":"2","downloads_30d":"","downloads_total":"","visits":"2"},{"date":"2026-12-31","type":"space","name":"who-is-worth-saving","title":"Who is worth saving?","likes":"0","downloads_30d":"","downloads_total":"","visits":""},{"date":"2027-01-01","type":"model","name":"aidetect-vit-b16","title":"aidetect-vit-b16","likes":"3","downloads_30d":"66","downloads_total":"66","visits":""},{"date":"2027-01-01","type":"dataset","name":"loto-libanais-lebanese-lottery-draws","title":"Loto Libanais - Lebanese Lottery Draws (6/42)","likes":"1","downloads_30d":"121","downloads_total":"121","visits":""},{"date":"2027-01-01","type":"space","name":"Codingo","title":"Codingo","likes":"0","downloads_30d":"","downloads_total":"","visits":"0"},{"date":"2027-01-01","type":"space","name":"finger-count-prediction","title":"Real-Time Finger Count Recognition","likes":"0","downloads_30d":"","downloads_total":"","visits":"0"},{"date":"2027-01-01","type":"space","name":"ai-image-detector","title":"AI Image Detector \u2014 Real Photo or AI-Generated?","likes":"2","downloads_30d":"","downloads_total":"","visits":"0"},{"date":"2027-01-01","type":"space","name":"who-is-worth-saving","title":"Who is worth saving?","likes":"0","downloads_30d":"","downloads_total":"","visits":""},{"date":"2027-01-02","type":"model","name":"aidetect-vit-b16","title":"aidetect-vit-b16","likes":"3","downloads_30d":"66","downloads_total":"66","visits":""},{"date":"2027-01-02","type":"dataset","name":"loto-libanais-lebanese-lottery-draws","title":"Loto Libanais - Lebanese Lottery Draws (6/42)","likes":"1","downloads_30d":"121","downloads_total":"121","visits":""},{"date":"2027-01-02","type":"space","name":"Codingo","title":"Codingo","likes":"0","downloads_30d":"","downloads_total":"","visits":"0"},{"date":"2027-01-02","type":"space","name":"finger-count-prediction","title":"Real-Time Finger Count Recognition","likes":"0","downloads_30d":"","downloads_total":"","visits":"0"},{"date":"2027-01-02","type":"space","name":"ai-image-detector","title":"AI Image Detector \u2014 Real Photo or AI-Generated?","likes":"2","downloads_30d":"","downloads_total":"","visits":"0"},{"date":"2027-01-02","type":"space","name":"who-is-worth-saving","title":"Who is worth saving?","likes":"0","downloads_30d":"","downloads_total":"","visits":""}],"followers":[{"date":"2026-12-28","followers":"1"},{"date":"2026-12-29","followers":"1"},{"date":"2026-12-30","followers":"1"},{"date":"2026-12-31","followers":"1"},{"date":"2027-01-01","followers":"1"},{"date":"2027-01-02","followers":"1"}],"posts":[{"date":"2026-12-28","what":"Rebuilt the profile and all three demos"}]};
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const NS = "http://www.w3.org/2000/svg";
+const svg = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; return e; };
+const n = x => x === "" || x === undefined ? null : +x;
+const fmt = x => x === null || x === undefined ? "–" : x.toLocaleString("en-US");
+const day = s => new Date(s + "T00:00:00Z");
+const nice = (s, year) => day(s).toLocaleDateString("en-US", { month: "short", day: "numeric", year: year ? "numeric" : undefined, timeZone: "UTC" });
+const plus = (s, k) => new Date(+day(s) + k * 864e5).toISOString().slice(0, 10);
+
+const recorded = [...new Set(D.repos.map(r => r.date))].sort();
+const first = recorded[0], last = recorded.at(-1);
+const people = Object.fromEntries(D.followers.map(r => [r.date, +r.followers]));
+const key = r => r.type + "/" + r.name;
+const byDay = {};
+for (const r of D.repos) (byDay[r.date] ??= {})[key(r)] = r;
+
+// One entry per recorded day. Daily downloads are the change in each project's all-time total.
+const days = recorded.map((d, i) => {
+  const now = byDay[d], before = i ? byDay[recorded[i - 1]] : null;
+  let downloads = before ? 0 : null, visits = null, likes = 0;
+  for (const k in now) {
+    likes += n(now[k].likes) ?? 0;
+    const v = n(now[k].visits); if (v !== null) visits = (visits ?? 0) + v;
+    const t = n(now[k].downloads_total);
+    if (before && t !== null) downloads += Math.max(0, t - (before[k] ? n(before[k].downloads_total) ?? 0 : 0));
+  }
+  return { date: d, downloads, visits, likes, followers: people[d] ?? null };
+});
+
+const CHARTS = [
+  { id: "downloads", title: "Downloads per day", hint: "Models and datasets", kind: "bar" },
+  { id: "visits", title: "Demo visits per day", hint: "Times my demos were opened", kind: "bar" },
+  { id: "followers", title: "Followers", hint: "Total on each day", kind: "line" },
+  { id: "likes", title: "Likes", hint: "Total across all projects", kind: "line" },
+];
+
+function step(max) { const m = 10 ** Math.floor(Math.log10(Math.max(1, max / 3))); return [1, 2, 5, 10].map(x => x * m).find(s => max / s <= 4) || 10 * m; }
+
+function draw(box, c, start) {
+  box.replaceChildren();
+  const pts = days.filter(d => d.date >= start && d[c.id] !== null);
+  if (pts.length < 2) {
+    box.append(el("div", c.id === "downloads" && days.length < 2 ? "Counting started " + nice(last) + ". Daily downloads show from the second day." :
+      pts.length ? fmt(pts[0][c.id]) + " on " + nice(pts[0].date) + ". The chart starts with the second day." : "Nothing recorded yet.", "empty"));
+    return;
+  }
+  const W = box.clientWidth, H = 190, L = 34, R = 10, T = 8, B = 22, from = pts[0].date;
+  const span = Math.round((day(last) - day(from)) / 864e5), slots = span + 1;
+  const x = d => L + (W - L - R) * ((day(d) - day(from)) / 864e5 + .5) / slots;
+  const st = step(Math.max(...pts.map(p => p[c.id]), 1)), top = st * Math.max(1, Math.ceil(Math.max(...pts.map(p => p[c.id])) / st));
+  const y = v => H - B - (H - T - B) * v / top;
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": c.title });
+  for (let v = 0; v <= top; v += st) { s.append(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: v ? "var(--grid)" : "var(--axis)" }), svg("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, fmt(v))); }
+  const ticks = Math.min(slots, W < 420 ? 3 : 5);
+  for (let i = 0; i < ticks; i++) { const d = plus(from, Math.round(span * i / Math.max(1, ticks - 1))); s.append(svg("text", { x: x(d), y: H - 5, "text-anchor": i === 0 ? "start" : i === ticks - 1 ? "end" : "middle" }, nice(d))); }
+  for (const p of D.posts) if (p.date >= from && p.date <= last) s.append(svg("line", { x1: x(p.date), x2: x(p.date), y1: T, y2: H - B, stroke: "var(--muted)", "stroke-dasharray": "3 3" }));
+  if (c.kind === "bar") {
+    const w = Math.max(1, Math.min(24, (W - L - R) / slots - 2));
+    for (const p of pts) if (p[c.id] > 0) { const h = y(0) - y(p[c.id]), r = Math.min(4, w / 2, h), a = x(p.date) - w / 2, b = y(0);
+      s.append(svg("path", { d: `M${a} ${b}V${b - h + r}Q${a} ${b - h} ${a + r} ${b - h}H${a + w - r}Q${a + w} ${b - h} ${a + w} ${b - h + r}V${b}Z`, fill: "var(--s1)" })); }
+  } else {
+    s.append(svg("path", { d: pts.map((p, i) => (i ? "L" : "M") + x(p.date) + " " + y(p[c.id])).join(""), fill: "none", stroke: "var(--s1)", "stroke-width": 2, "stroke-linejoin": "round" }));
+    const p = pts.at(-1); s.append(svg("circle", { cx: x(p.date), cy: y(p[c.id]), r: 4, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 2 }));
+  }
+  const cross = svg("line", { y1: T, y2: H - B, stroke: "var(--axis)", visibility: "hidden" }); s.append(cross);
+  const tip = el("div", undefined, "tip"); tip.hidden = true;
+  s.addEventListener("pointermove", e => {
+    const mx = e.clientX - box.getBoundingClientRect().left, p = pts.reduce((a, b) => Math.abs(x(b.date) - mx) < Math.abs(x(a.date) - mx) ? b : a), px = x(p.date);
+    cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
+    tip.replaceChildren(el("b", fmt(p[c.id])), el("div", nice(p.date, true)), ...D.posts.filter(q => q.date === p.date).map(q => el("div", "📌 " + q.what)));
+    tip.hidden = false; tip.style.top = "8px"; tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, px + (px > W / 2 ? -tip.offsetWidth - 10 : 10))) + "px";
+  });
+  s.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+  box.append(s, tip);
+}
+
+const latest = Object.values(byDay[last]);
+const total = (rows, f) => rows.reduce((a, r) => a + (n(r[f]) ?? 0), 0);
+const visitsOf = k => { const v = D.repos.filter(r => key(r) === k && r.visits !== ""); return v.length ? total(v, "visits") : null; };
+
+function render() {
+  const k = +$("range").value, start = k && plus(last, 1 - k) > first ? plus(last, 1 - k) : first;
+  const inRange = days.filter(d => d.date >= start), sum = f => inRange.reduce((a, d) => a + (d[f] ?? 0), 0);
+  // Compare with the day before the range when there is one, else with the first day recorded.
+  const base = days.filter(d => d.date < start).at(-1) || days[0], end = days.at(-1);
+  const since = "since " + nice(base.date), diff = f => (end[f] - base[f] >= 0 ? "+" : "") + fmt(end[f] - base[f]) + " " + since;
+  const started = days.length < 2 ? "Tracking started " + nice(first) : null;
+  $("tiles").replaceChildren(...[
+    ["Downloads, all time", total(latest, "downloads_total"), started || "+" + fmt(sum("downloads")) + " in this period"],
+    ["Demo visits", sum("visits"), "from " + nice(start) + " to " + nice(last)],
+    ["Likes", end.likes, started || diff("likes")],
+    ["Followers", end.followers, started || diff("followers")],
+  ].map(([a, b, c]) => { const t = el("div", undefined, "card"); t.append(el("div", a, "sub"), el("div", fmt(b), "big"), el("div", c, "hint")); return t; }));
+  for (const c of CHARTS) draw($("plot-" + c.id), c, start);
+}
+
+function table(node, head, rows) {
+  const h = el("tr"); h.append(...head.map(t => el("th", t)));
+  node.replaceChildren(h, ...rows.map(r => { const tr = el("tr"); tr.append(...r.map(v => { const td = el("td"); td.append(v instanceof Node ? v : fmt(v)); return td; })); return tr; }));
+}
+
+$("sub").textContent = `${latest.length} public projects · recorded since ${nice(first, true)} · updated ${nice(last, true)}`;
+for (const c of CHARTS) { const card = el("div", undefined, "card"), p = el("div", undefined, "plot"); p.id = "plot-" + c.id; card.append(el("h2", c.title), el("p", c.hint, "hint"), p); $("charts").append(card); }
+const PATH = { model: "", dataset: "datasets/", space: "spaces/" }, KIND = { model: "Model", dataset: "Dataset", space: "Demo" };
+table($("projects"), ["Project", "Type", "Downloads, all time", "Downloads, last 30 days", "Visits", "Likes"], latest
+  .sort((a, b) => (n(b.downloads_total) ?? visitsOf(key(b)) ?? 0) - (n(a.downloads_total) ?? visitsOf(key(a)) ?? 0))
+  .map(r => { const a = el("a", r.title); a.href = `https://huggingface.co/${PATH[r.type]}husseinelsaadi/${r.name}`; return [a, document.createTextNode(KIND[r.type]), n(r.downloads_total), n(r.downloads_30d), visitsOf(key(r)), n(r.likes)]; }));
+$("posts").append(...[...D.posts].reverse().map(p => el("li", nice(p.date, true) + ": " + p.what)));
+table($("daily"), ["Date", "Downloads that day", "Visits", "Likes", "Followers"], [...days].reverse().map(d => [document.createTextNode(nice(d.date, true)), d.downloads, d.visits, d.likes, d.followers]));
+
+const root = document.documentElement;
+try { const t = localStorage.getItem("traffic-theme"); if (t) root.dataset.theme = t; } catch (e) {}
+$("theme").onclick = () => { const cur = root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); root.dataset.theme = cur === "dark" ? "light" : "dark"; try { localStorage.setItem("traffic-theme", root.dataset.theme); } catch (e) {} };
+$("range").onchange = render; addEventListener("resize", render); render();
+</script>
+</body></html>
